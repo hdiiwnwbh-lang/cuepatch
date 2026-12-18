@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>拾行 · 单集字幕补漏</title><style>
+:root{--ink:#142f34;--dim:#566f70;--line:#d7e3df;--teal:#006c60;--shade:#e5f3ed;--bg:#f4f6f2;--accent:#ffcf68;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main,nav{width:min(1220px,94%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}nav,.flex,.spread,.tools,.legend,.rowhead,.dhead,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread,nav,.dhead,footer{justify-content:space-between}nav{min-height:67px;padding:10px 0}.brand{font-size:21px;font-weight:750;letter-spacing:1px}.mono{font:12px/1.5 var(--mono);letter-spacing:1px}.dim,small,.hint{color:var(--dim)}.hint,small,footer{font-size:12px}.brand small{font-weight:600}.secure:before,.circle{display:inline-block;background:#168977;width:7px;height:7px;margin-right:7px;border-radius:100%;content:""}
+button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer;font-weight:600;line-height:1.45;border:1px solid #c9d8d3;padding:9px 14px;border-radius:9px;background:#fff;transition:background .14s,border-color .14s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--teal);background:#edf8f2}button:disabled,select:disabled{opacity:.44;cursor:default}
+button:focus-visible,textarea:focus,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #32ae9366;outline-offset:2px}
+button.fill{background:var(--teal);color:white;border-color:var(--teal)}button.fill:hover:not(:disabled){background:#004c45}
+button.sun{background:var(--accent);border-color:#efbb50;color:#382a0c}button.sun:hover:not(:disabled){background:#ffde90;border-color:#dfa836}
+button.plain{background:transparent;border-color:transparent;color:var(--teal);padding:6px 7px}
+button.tiny{font-size:12px;padding:6px 10px}.shade{background:var(--shade);color:var(--teal);border-color:transparent}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:21px;line-height:1.4}h3{font-size:15px}main{padding:22px 0}
+.banner{position:relative;overflow:hidden;isolation:isolate;border-radius:17px;background:#113539;color:white;padding:24px 29px;display:flex;gap:15px;justify-content:space-between;align-items:center}
+.banner svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}
+.banner h1{font-size:clamp(23px,2.5vw,32px);line-height:1.35;letter-spacing:-.6px;margin:6px 0 9px}.banner .mono{color:#aad4ca;font-size:11px;letter-spacing:1.5px}.banner p{color:#d4e8e2;font-size:13px;max-width:680px}
+.metrics{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:baseline;color:#ceebe2;font-size:13px}.metrics b{font:600 23px var(--mono);color:white;vertical-align:-2px}.metrics span:nth-child(3) b{color:var(--accent)}
+.workspace{display:grid;grid-template-columns:259px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.box{border:1px solid var(--line);background:white;border-radius:15px;overflow:hidden}
+.asideTop{padding:16px}.episodes{padding:0 9px 10px}
+.ep{display:block;text-align:left;width:100%;padding:13px 14px;background:white;white-space:normal;border-color:transparent;margin-bottom:5px;position:relative;font-weight:400}
+.ep.active{background:#e8f4ef;border-color:#9ccabc;box-shadow:inset 3px 0 #007668}
+.ep b{font-size:14px;overflow-wrap:anywhere;min-width:0;display:block;margin:4px 0 6px}
+.ep .mono{font-size:11px;color:var(--dim)}.badge{display:inline-block;padding:2px 7px;border-radius:5px;background:#e5f4ed;color:#006456;font-size:11px;white-space:nowrap;font-weight:600;line-height:1.6}
+.amber{background:#fff0ca;color:#82500b}.rose{background:#fce5dd;color:#993e24}.gray{background:#eaf0f0;color:#475d60}
+.block{padding:16px;border-top:1px solid var(--line)}.block .tools{gap:7px;margin-top:9px}.block .tools button{flex:1}.block p{margin-top:6px}
+.slotline{display:flex;gap:3px;height:15px;margin-top:6px}.slotline i{display:block;flex:1;min-width:0;border-radius:2px;background:#90bfaf}.slotline .gap{background:#f7bf50}.slotline .check{background:#db8463}.slotline .new{background:#008e79}.slotline .axis{background:#d6e2df}
+.view{padding:20px 21px 14px}.view h2{overflow-wrap:anywhere}.view .hint{margin-top:4px;overflow-wrap:anywhere}
+.tracks{display:grid;grid-template-columns:36px minmax(0,1fr);margin:16px 0 11px;align-items:end;gap:2px;font-size:12px;color:var(--dim)}.tracks .slotline{height:19px}.tracks .slotline:first-of-type{height:10px}
+.legend{gap:8px 15px;font-size:12px;color:var(--dim)}.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:#90bfaf}.legend span:nth-child(2):before{background:#f7bf50}.legend span:nth-child(3):before{background:#008e79}.legend span:nth-child(4):before{background:#db8463}
+.toolbar{padding:13px 19px;border-block:1px solid var(--line);background:#fcfdfa}.switch{padding:3px;background:#e9eeeb;border-radius:9px;display:flex;gap:2px}.switch button{color:var(--dim);border:0;font-size:12px;padding:7px 11px;background:none}.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #142e301b;color:var(--ink)}
+.row{display:grid;grid-template-columns:127px 1fr 1.05fr;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.label{font-size:12px;color:var(--dim);background:#f8faf8;padding-block:9px;font-weight:600}.stamp{font:12px/1.55 var(--mono);color:var(--dim)}.stamp b{font-size:13px;color:var(--ink)}.stamp .badge{font-family:system-ui,sans-serif;margin-left:6px}.cell{white-space:pre-wrap;min-width:0}.row:focus-within{background:#f9fcfa}
+textarea{display:block;resize:vertical;padding:10px 12px;border:1px solid #b6cbc6;background:#fff;border-radius:8px;width:100%;line-height:1.5;min-width:0}
+.row textarea{background:#fffaf1;border:1px dashed #d9ae4d}.row textarea.done{background:#f4fbf8;border:1px solid #97cbbb}
+.pad{padding:13px 19px}.notice{margin:0 18px 14px;font-size:13px;padding:12px;background:#fff5df;border-radius:9px;border:1px solid #edd3a4}.notice label{display:block;margin-top:6px}.notice summary,details summary{cursor:pointer;font-weight:600}.notice .raw{white-space:pre-wrap;max-height:140px;overflow:auto;overflow-wrap:anywhere}.bottom{padding:15px 18px}.bottom .tools{gap:6px}
+footer{margin-top:20px;color:var(--dim);padding-bottom:18px}
+dialog{border:1px solid var(--line);border-radius:16px;color:var(--ink);width:min(640px,95%);padding:21px 24px;max-height:92dvh;box-shadow:0 20px 95px #0d272e55}dialog::backdrop{background:#102e326b}dialog p,dialog li{margin:10px 0;color:var(--dim)}dialog h3{margin:14px 0 6px}dialog ol{padding-left:22px}dialog .tools{justify-content:flex-end;margin-top:14px}.close{background:#eef2f1;border:0;width:33px;height:33px;font-size:22px;padding:0}
+.drop{display:block;margin:10px 0;border:1px dashed #9fbbb2;background:#f6faf8;padding:12px;border-radius:10px;cursor:pointer;font-weight:600}.drop input{display:block;width:100%;font-size:13px;font-weight:400;margin-top:7px;cursor:pointer}.over{border-color:var(--teal);background:var(--shade)}
+.err{color:#a24121;white-space:pre-wrap;font-weight:600;font-size:13px}.preview{padding:10px 12px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:210px;overflow-y:auto;background:#eff5f2;margin-top:10px}.preview:empty,.err:empty{display:none}
+.check{font-size:13px}.check input{accent-color:var(--teal)}.formField{margin-top:11px}.formField textarea{font-size:13px}.formField label{display:block;margin-bottom:5px;font-weight:600}.minor{margin-top:10px;color:var(--dim);font-size:13px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#123939;color:white;padding:10px 20px;border-radius:11px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 4px 20px #00181120;z-index:9}
+@media(max-width:1080px){.workspace{grid-template-columns:220px minmax(0,1fr);gap:12px}.row{grid-template-columns:107px 1fr 1.05fr;gap:10px;padding-inline:15px}.banner svg{right:-60px}.toolbar{padding:10px 12px}.tools{gap:6px}button{padding:9px 11px}}
+@media(max-width:860px){.workspace{grid-template-columns:1fr}.asideTop{padding:11px 15px}.episodes{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}.ep{min-width:164px;flex:1;padding:10px 11px}.aside .block{padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.block .tools{margin:0}.aside .block p{display:none}.banner svg{opacity:.38;right:-80px}.banner{padding:20px}.banner p{max-width:76%}.brand small{display:none}}
+@media(max-width:610px){.banner svg{opacity:.19}.banner p{max-width:100%}.banner{padding:17px}.metrics{gap:7px 12px;font-size:11px}.metrics b{font-size:19px}.brand{font-size:18px}.secure{display:none}nav{gap:5px}.flex,.tools{gap:5px}button,select{font-size:12px;padding:9px}.row{grid-template-columns:minmax(0,1fr);gap:9px}.label{display:none}.stamp{display:flex;gap:8px;flex-wrap:wrap}.stamp br{display:none}.row .cell+.cell{color:var(--teal)}.view{padding:14px}.legend{gap:8px}.slotline{gap:2px}main{padding:14px 0}.bottom{padding:13px}.toolbar .tools{width:100%}.toolbar .tools button{flex:auto}.dhead h2,h2{font-size:18px}dialog{padding:16px}.navdemo{display:none}.episodes{scroll-snap-type:x proximity}.ep{scroll-snap-align:start}.ep .spread{gap:5px}}
+</style></head>
+<body spellcheck="false">
+<header><nav><div class="brand flex"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#133c3d"/><path d="M8 12H28M8 18H14M8 24H28" stroke="#b9f5df" stroke-width="3" stroke-linecap="round"/><path d="M20 18H28" stroke="#ffd370" stroke-width="3" stroke-linecap="round"/></svg>拾行 <small class="mono">CUEPATCH　/　0.2</small></div>
+<div class="flex"><small class="secure">离线处理</small><button id="guide" class="plain">使用说明</button><button id="feedback" class="shade tiny">试用反馈</button><button id="demo" class="navdemo">重置示例</button><button id="open" class="fill">＋ 导入字幕</button></div></nav></header>
+<main>
+<div class="banner">
+<svg viewBox="0 0 480 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><linearGradient id="ocean" x1="0" x2="1"><stop stop-color="#113539"/><stop offset="1" stop-color="#215555"/></linearGradient><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdd87"/><stop offset="1" stop-color="#ffa45d"/></linearGradient></defs>
+<path fill="url(#ocean)" d="M0 0H480V210H0Z"/><circle cx="332" cy="106" r="76" fill="url(#sun)"/>
+<g fill="none" stroke-linecap="round"><path d="M114 90h81m-30-11h102m133 7h55m-63 9h48M309 52h38m-43 7h16" stroke="#ffedbb" opacity=".6" stroke-width="2"/><path d="M185 51q9-4 16 2 4-8 13-9m-79 22q5-2 11 2 3-5 9-6m241-33q9-3 15 3 6-9 14-9" stroke="#f0f5e1" stroke-width="2"/>
+<path d="M50 151 Q140 122 220 145T374 141T520 148V220H40Z" fill="#4b9990"/>
+<path d="M261 166C282 146 276 133 248 123C212 110 213 83 189 75C223 74 267 75 292 108C314 85 363 81 386 91C367 91 365 122 334 130C312 136 303 145 314 171Z" fill="#0c3039"/>
+<path d="M210 83Q273 107 289 147M226 92Q246 108 269 115M303 129Q320 97 368 92M311 128Q331 113 359 106" stroke="#377375" stroke-width="2"/>
+<path d="M48 167Q110 137 206 161T333 161T505 156V212H48Z" fill="#246263"/><path d="M177 154Q206 146 250 160T335 158Q392 145 441 157" stroke="#a2d7bf" stroke-width="2.5"/>
+<path d="M0 178C98 157 130 193 224 178S356 186 391 176S447 162 490 174V220H0Z" fill="#113539"/><path d="M77 175q35-6 81 1m25 10 38-5m51 11h60m13-19q32 4 81-7m-21 23 30-3" stroke="#5f9e94" stroke-width="2"/></g>
+</svg>
+<div><div class="mono" id="kicker">CUEPATCH　/　SRT</div><h1 id="headline">多集字幕补漏</h1><p id="lead"></p>
+<div class="metrics" id="metrics" aria-live="polite"></div></div></div>
+<section class="workspace">
+<aside class="box aside">
+<div class="spread asideTop"><h3>字幕文件</h3><button id="report" class="plain tiny">检查报告 ↓</button></div>
+<div class="episodes" id="episodes"></div>
+<div class="block"><h3>补译清单</h3><p class="hint">清单带有每集的识别码。回填前会检查编号和已有译文。</p><div class="tools"><button id="copy" class="tiny">生成清单</button><button id="paste" class="tiny">粘贴补译</button></div></div>
+<div class="block"><h3>本地进度</h3><p class="hint">关闭前保存一份草稿，可在此恢复。</p><div class="tools"><button id="save" class="tiny">保存草稿</button><button id="restore" class="tiny">恢复草稿</button><input type="file" id="draft" hidden accept=".json"></div></div>
+</aside>
+<section class="box">
+<div class="view"><div class="spread"><div><h2 id="episode"></h2><div class="hint" id="names"></div></div><button id="backup" class="sun">从备份补回</button></div>
+<div class="tracks"><span>原文</span><div class="slotline" id="line1"></div><span>译文</span><div class="slotline" id="line2"></div></div>
+<div class="legend" id="legend"></div></div>
+<div class="notice" id="near" hidden><details><summary id="nearLabel"></summary><div class="raw" id="nearRaw"></div></details><label class="check"><input type="checkbox" id="nearOk"> 已核对，保留这些译文并采用原文的时间码</label></div>
+<div class="notice" id="extras" hidden><details><summary id="extraLabel"></summary><div class="raw" id="extraRaw"></div></details><label class="check"><input type="checkbox" id="extraOk"> 已核对并另存所需内容，允许排除以上译文</label></div>
+<div class="spread toolbar"><div class="switch"><button id="gaps">补译区</button><button id="all">全部字幕</button></div>
+<div class="tools"><button id="undo" class="plain tiny" hidden>撤销上批</button><button class="tiny" id="single">导出本集 ↓</button><button id="zip" class="fill tiny">打包全部 ↓</button></div></div>
+<div class="row label"><span>序号与时间</span><span>原文</span><span>译文</span></div><div id="rows"></div>
+<div id="pager" class="spread pad" hidden><button id="prev" class="tiny">上一页</button><span id="page"></span><button id="next" class="tiny">下一页</button></div>
+<div class="bottom spread"><span id="status" class="dim" role="status"></span><select aria-label="导出格式" id="mode"><option value="tr">仅译文 SRT</option><option value="both">双语 SRT · 译文在上</option></select></div>
+</section></section>
+<footer><span>未竟工作室 · AI 辅助开发。只查空缺和时间码，不能识别错译或原文照抄。</span><span>单集免费 · 批量版拟售 ¥19.90 · 无自动保存 · 草稿含全文，请妥善保管</span></footer>
+</main>
+<dialog id="modal"><div class="dhead"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭" class="close">×</button></div><div id="body"></div><p class="err" role="alert" id="error"></p><div id="buttons" class="tools"></div></dialog>
+<div hidden id="toast" role="status"></div>
+<script>
+'use strict';
+
+const time=/^(\d{2,}:[0-5]\d:[0-5]\d)[,.](\d{3})[ \t]*-->[ \t]*(\d{2,}:[0-5]\d:[0-5]\d)[,.](\d{3})$/;
+function insist(condition,msg){if(!condition)throw Error(msg)}
+function millis(s){const [h,m,sec]=s.split(':');return ((Number(h)*60+Number(m))*60+Number(sec.slice(0,2)))*1000+Number(sec.slice(3))}
+function cuePresent(s){return /[^\s\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u.test(s)}
+function hasCaption(s){
+ return typeof s==='string'&&cuePresent(s.replace(/<\/?(?:b|u|i|s|font|span|br|ruby|rt)(?:\s[^<>\n]{0,512})?\s*\/?>|\{\\[^{}\n]{0,512}\}|&(?:nbsp|#160|#xA0|#8203|#x200b);/gi,''))
+}
+function cueTimestamp(clock,ms){return clock.replace(/^0+(?=\d\d+:)/,'')+','+ms}
+function testsafe(s){insist(!/-->|[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/u.test(s),'译文中含时间码箭头或无效字符，请只填入台词。')}
+function parseSrt(text,source){
+ const name=source?'原文':'译文';
+ insist(typeof text==='string'&&cuePresent(text),'请先提供'+name+' SRT。');
+ insist(text.length<=5000000,name+'过大，请拆分后再试。');
+ insist(!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/u.test(text),name+'可能有乱码，请转为 UTF-8 后重试。');
+ const seen=new Set(),rows=[];
+ let block=[];
+ function flush(){
+  if(!block.length)return;
+  insist(rows.length<20000,'单份字幕最多支持 20,000 条。');
+  const where=name+'第 '+(rows.length+1)+' 段';
+  const pos=/^\s*\d+\s*$/.test(block[0])?1:0;
+  const match=time.exec((block[pos]||'').trim());
+  insist(match,where+'的时间码格式有误。请使用标准 SRT 并用空行分隔。');
+  const start=cueTimestamp(match[1],match[2]),end=cueTimestamp(match[3],match[4]),key=start+' --> '+end;
+  const startMs=millis(start),endMs=millis(end);
+  insist(Number.isSafeInteger(startMs)&&Number.isSafeInteger(endMs)&&startMs<endMs,where+'的结束时间必须晚于开始时间。');
+  insist(!seen.has(key),where+'与前面的时间码重复，无法唯一匹配。');
+  seen.add(key);
+  const lines=block.slice(pos+1);
+  insist(!lines.some(l=>l.includes('-->')||/^\s*\d+:\d\d:\d\d[,.]\d+\s*[-–—→=]+\s*>?\s*\d+:\d\d:/.test(l)),where+'里还有时间码或箭头，请检查分段。');
+  const raw=lines.join('\n'),text=hasCaption(raw)?raw:'';
+  insist(!source||text,where+'没有台词。');
+  rows.push({key,start,end,text,startMs,endMs});
+  block=[];
+ }
+ for(const line of text.split(/\r\n?|\n/)){
+  if(cuePresent(line))block.push(line);else flush();
+ }
+ flush();insist(rows.length,'未找到'+name+'字幕。');
+ return rows
+}
+// 本地防串单标记，不作密码学认证。涵盖两份字幕及可选的本地片段标识。
+function cueToken(a,b,identity){
+ let v=2166136261;
+ for(const s of [String(identity??''),a,b]){
+  for(let i=0;i<s.length;i++)v=Math.imul(v^s.charCodeAt(i),16777619);
+  v=Math.imul(v^0,16777619)
+ }
+ return (v>>>0).toString(16).toUpperCase().padStart(8,'0')
+}
+function cueNearby(src,tr,tol){
+ // 双向检查时连已精确命中的条目也计算在内，防止漏行被相邻台词顶替。
+ const order=rows=>rows.map((r,i)=>i).sort((i,j)=>rows[i].startMs-rows[j].startMs);
+ const from=order(src),to=order(tr);
+ function directed(a,b,ai,bi){
+  const found=new Int32Array(a.length).fill(-1);
+  let lo=0,hi=0;
+  for(const i of ai){
+   const x=a[i];
+   while(lo<bi.length&&b[bi[lo]].startMs<x.startMs-tol)lo++;
+   while(hi<bi.length&&b[bi[hi]].startMs<=x.startMs+tol)hi++;
+   // 极端密集的候选一律保留人工处理。
+   if(hi-lo>96){found[i]=-2;continue}
+   for(let k=lo;k<hi;k++){
+    const j=bi[k],y=b[j];
+    if(Math.abs(x.endMs-y.endMs)>tol)continue;
+    if(found[i]!==-1){found[i]=-2;break}
+    found[i]=j;
+   }
+  }
+  return found
+ }
+ return [directed(src,tr,from,to),directed(tr,src,to,from)]
+}
+function reconcile(a,b,options={}){
+ const tol=typeof options==='number'?options:options?.toleranceMs??0;
+ insist(Number.isInteger(tol)&&tol>=0&&tol<=250,'容差应为 0 至 250 的整数毫秒。');
+ const src=parseSrt(a,true),tr=parseSrt(b,false);
+ const targets=new Map(tr.map((r,i)=>[r.key,i])),pair=src.map(r=>targets.get(r.key)??-1);
+ const exact=new Set(pair.filter(j=>j>=0)),conflict=new Set();
+ if(tol){
+  const [forward,reverse]=cueNearby(src,tr,tol);
+  const ordered=rows=>rows.every((r,i)=>!i||r.startMs>=rows[i-1].startMs);
+  const sorted=ordered(src)&&ordered(tr);
+  const tied=(rows,i)=>rows[i].startMs===rows[i-1]?.startMs||rows[i].startMs===rows[i+1]?.startMs;
+  for(let i=0;i<src.length;i++){
+   const j=forward[i];if(pair[i]>=0||j===-1)continue;
+   if(j<0||reverse[j]!==i||exact.has(j)||!sorted||tied(src,i)||tied(tr,j)){conflict.add(i);continue}
+   const x=src[i],y=tr[j];
+   const overlap=Math.min(x.endMs,y.endMs)-Math.max(x.startMs,y.startMs);
+   if(overlap*2<Math.max(x.endMs-x.startMs,y.endMs-y.startMs)){conflict.add(i);continue}
+   pair[i]=j
+  }
+  // 同时检查所有前项和后项，拒绝跨越任一确定锚点或者其他候选的近似匹配。
+  let last=-1;
+  for(let i=0;i<pair.length;i++){
+   const j=pair[i];if(j<0)continue;
+   if(!exact.has(j)&&last>=j)conflict.add(i);last=Math.max(j,last)
+  }
+  let next=tr.length;
+  for(let i=pair.length-1;i>=0;i--){
+   const j=pair[i];if(j<0)continue;
+   if(!exact.has(j)&&next<=j)conflict.add(i);next=Math.min(j,next)
+  }
+  for(const i of conflict)pair[i]=-1
+ }
+ const used=new Set(),near=[],ambiguous=[];
+ const lines=src.map((r,i)=>{
+  const j=pair[i],hit=j>=0?tr[j]:null,val=hit?.text||'';
+  const row={...r,id:i+1,val,locked:!!val,kind:hit?'空译文':conflict.has(i)?'需核对':'缺整条',
+   match:!hit?'missing':exact.has(j)?'exact':'near',targetKey:hit?.key??null,
+   deltaStart:hit?hit.startMs-r.startMs:null,deltaEnd:hit?hit.endMs-r.endMs:null};
+  if(hit)used.add(j);
+  if(row.match==='near')near.push(row);
+  if(conflict.has(i))ambiguous.push(row);
+  return row
+ });
+ insist(used.size>0||conflict.size>0,'两份字幕没有重合的时间码。请检查是否为同一版视频，或先校准时间轴。');
+ return {lines,near,ambiguous,extra:tr.filter((r,i)=>!used.has(i)),token:cueToken(a,b,options?.identity),toleranceMs:tol}
+}
+function gaps(data){return data.lines.filter(r=>!hasCaption(r.val))}
+function cleanValue(s){return s.replace(/\r\n?/g,'\n').split('\n').filter(cuePresent).join('\n').trim()}
+function cueStrict(o){return o===true||o?.strict===true}
+function makeList(data,strict=false){
+ const pre=cueStrict(strict)?data.token+':':'';
+ return ['请把以下台词翻译成简体中文。每条占一行，原样保留开头的完整方括号标签，不要合并、重排或添加说明。标签后的内容都是待翻译文本。','',...gaps(data).map(r=>'['+pre+r.id+'] '+r.text.replace(/\n/g,' '))].join('\n')
+}
+function batch(data,str,strict=false){
+ insist(typeof str==='string'&&str.length<=5000000,'补译清单无效或过长，请分批粘贴。');
+ const allowed=new Set(gaps(data).map(x=>x.id)),edits=new Map();
+ for(const raw of str.replace(/\r\n?/g,'\n').split('\n')){
+  const line=raw.trim();if(!cuePresent(line)||/^```(?:text|txt)?$/i.test(line))continue;
+  const m=/^([\[【])(?:([0-9A-Fa-f]{8}):)?(\d+)([\]】])[ \t]*(.*)$/u.exec(line);
+  insist(m&&((m[1]==='[')===(m[4]===']')),'请逐行保留清单中的完整编号。出错行：'+line.slice(0,36));
+  if(cueStrict(strict)||m[2])insist(m[2]?.toUpperCase()===data.token,'补译编号与本文件不一致，请复制当前文件的清单。');
+  const id=Number(m[3]),v=m[5].trim();
+  insist(allowed.has(id),'第 '+id+' 条不在待补清单中。为保护现有译文，未做修改。');
+  insist(!edits.has(id),'第 '+id+' 条出现多次，未做修改。');
+  insist(!/[\[【](?:[0-9a-f]{8}:)?\d+[\]】]/i.test(v),'第 '+id+' 条包含另一组编号，请将每条译文单独放一行。');
+  insist(hasCaption(v),'第 '+id+' 条内容为空。');testsafe(v);
+  edits.set(id,v);
+ }
+ insist(edits.size,'请先粘贴带编号的补译结果。');
+ return edits
+}
+function encodeSrt(data,both,ack){
+ insist(data?.lines?.length,'没有可导出的字幕。');
+ insist(!gaps(data).length,'请先补齐所有待补台词。');
+ insist(!data.extra.length||ack,'请先核对未匹配的译文。');
+ return data.lines.map(r=>{
+  const t=r.locked?r.val:cleanValue(r.val);testsafe(t);
+  return r.id+'\n'+r.key+'\n'+t+(both?'\n'+r.text:'')
+ }).join('\n\n').concat('\n').replace(/\n/g,'\r\n')
+}
+const story=[
+['It was four in the morning.','那时是凌晨四点。'],
+['We switched off the engine.','我们关掉了引擎。'],
+['For a moment, there was only rain.','有那么一会儿，只听得见雨声。'],
+['Then the headphones began to hum.','接着，耳机里传来低鸣。'],
+['A humpback whale was singing.','一头座头鲸正在歌唱。'],
+['She was nearly a mile away.','她在将近一英里之外。'],
+['The same four notes, over and over.','四个音符，周而复始。'],
+['We lowered a second microphone.','我们又放下了一支水听器。'],
+['This time we heard something else.','这次，我们听到了别的声音。'],
+['A second voice answered from the north.','北边传来了另一声回应。'],
+['We stayed until sunrise.','我们一直待到日出。'],
+['Neither of us said a word.','谁也没有说话。']
+];
+function example(){
+ const ts=n=>'00:00:'+String(n).padStart(2,'0');
+ const build=tr=>story.map(([a,b],i)=>{
+   if(tr&&(i===2||i===9))return '';
+   return [ts(i*4)+',000 --> '+ts(i*4+3)+',600',tr?(i===5?'':b):a].join('\n')
+ }).filter(Boolean).map((s,i)=>(i+1)+'\n'+s).join('\n\n');
+ return reconcile(build(false),build(true));
+}
+
+// Original, fictional field notes. All timestamps are in milliseconds.
+function demoFiles() {
+  const episodes = [
+    {
+      // E01 破晓之前
+      draft: '凌晨四点，我们让船停了下来。',
+      cues: [
+        ['At four, we cut the engine.', '凌晨四点，我们关掉了引擎。'],
+        ['The boat drifted past the last buoy.', '小船漂过了最后一座浮标。'],
+        ['Our first listener went overboard.', '第一位听众下水了。'],
+        ['A microphone built for the sea.', '那是一支水下麦克风。'],
+        ['I let out thirty metres of cable.', '我把缆绳放下去三十米。'],
+        ['A low note filled my headphones.', '一声低吟灌满耳机。'],
+        ['Then three short whistles.', '接着是三声短哨。'],
+        ['I traced the pattern in my notebook.', '我在本子上画下了这段旋律。'],
+        ['One long line, three little hooks.', '一条长线，三个小钩。'],
+        ['The singer began again.', '歌者又从头唱起。'],
+        ['By sunrise, I knew the tune.', '日出时，我已经记住了曲调。'],
+        ['I had yet to see a whale.', '可我连鲸的影子都没见着。']
+      ]
+    },
+    {
+      // E02 雨中的歌
+      draft: '第二天晚上开始下雨。',
+      cues: [
+        ['Rain came on the second night.', '第二夜，雨落了下来。'],
+        ['It rattled on the cabin roof.', '雨点敲得舱顶噼啪作响。'],
+        ['Underwater, it sounded like applause.', '水下听来，倒像一片掌声。'],
+        ['I almost missed the opening note.', '我差点错过开头的长音。'],
+        ['There it was, beneath the rain.', '那声音就藏在雨声底下。'],
+        ['This time, a second voice joined in.', '这一次，又有一个声音加入。'],
+        ['Was it an echo?', '那会是回声吗？'],
+        ['We played the recording at half speed.', '我们把录音放慢了一倍。'],
+        ['The first voice rose in pitch.', '第一个声音的音调往上走。'],
+        ['The other slid down.', '另一个却滑向了低处。'],
+        ['I drew a second line in blue.', '我用蓝笔画下第二条线。'],
+        ['The two lines crossed at midnight.', '两条线在午夜交会。']
+      ]
+    },
+    {
+      // E03 冰下的敲门声
+      draft: '最后一台录音设备在冰的下面。',
+      cues: [
+        ['Our last recorder lay beneath the ice.', '最后一台录音机，藏在冰层下。'],
+        ['We hauled it up before the thaw.', '趁冰还没化，我们把它拉了上来。'],
+        ['Six weeks of sound on a tiny card.', '一张小卡片，装着六周的声音。'],
+        ['The first surprise came on day nine.', '第一桩意外出现在第九天。'],
+        ['Three knocks, close to the microphone.', '三下敲击，紧贴着麦克风。'],
+        ['We heard them again the next day.', '第二天，我们又听到了。'],
+        ['I checked the clock on the recorder.', '我核对了录音机的时钟。'],
+        ['Both times, the tide was turning.', '两次都赶上潮水转向。'],
+        ['We tested a loose clip on the cable.', '我们试着拨动缆绳上松动的卡扣。'],
+        ['Three familiar knocks.', '又是那熟悉的三下。'],
+        ['I crossed out the question mark.', '我划掉了那个问号。'],
+        ['The sea had played our own instrument.', '原来，海水拨响了我们的乐器。']
+      ]
+    }
+  ];
+  function time(ms) {
+    const pad = n => String(n).padStart(2, '0');
+    return '00:' + pad(Math.floor(ms / 60000)) + ':' + pad(Math.floor(ms / 1000) % 60)
+      + ',' + String(ms % 1000).padStart(3, '0');
+  }
+  const files = {sources: [], targets: [], backups: []};
+  episodes.forEach(({draft, cues}, episodeIndex) => {
+    const ep = episodeIndex + 1;
+    const base = 'Ocean.E0' + ep;
+    const tracks = {sources: [], targets: [], backups: []};
+    let cursor = 400 + episodeIndex * 180;
+    cues.forEach(([en, zh], index) => {
+      const id = index + 1;
+      const end = cursor + 3500 + ((id * 7 + ep) % 6) * 180;
+      function add(group, text, shift = 0) {
+        const track = tracks[group];
+        const range = time(cursor + shift) + ' --> ' + time(end + shift);
+        track.push((track.length + 1) + '\n' + range + (text ? '\n' + text : ''));
+      }
+      add('sources', en);
+      add('backups', id === 1 ? draft : zh);
+      const missing = (ep === 2 && (id === 3 || id === 10)) || (ep === 3 && id === 3);
+      if (!missing) add('targets', ep === 2 && id === 6 ? '' : zh, ep === 3 && id === 8 ? 50 : 0);
+      cursor = end + 300 + ((id * 3 + ep) % 5) * 90;
+    });
+    for (const group of Object.keys(tracks)) {
+      files[group].push({
+        name: base + (group === 'sources' ? '.en.srt' : '.zh.srt'),
+        text: tracks[group].join('\n\n') + '\n'
+      });
+    }
+  });
+  return files;
+}
+
+// Only explicit terminal locale tokens are discarded. No positional or fuzzy matching.
+function pairFiles(sources, targets) {
+  const locale = '(?:en(?:[-_](?:us|gb|uk|ca|au))?|eng|english|英语|英文|zh(?:[-_](?:cn|tw|hk|sg|hans|hant|hans[-_]cn|hant[-_]tw))?|zho|chi|chs|cht|chinese|中文|简中|繁中|简体|繁体|简体中文|繁体中文|簡中|繁中|簡體|繁體|簡體中文|繁體中文|ja(?:[-_]jp)?|jp|jpn|japanese|日语|日文|ko(?:[-_]kr)?|kor|korean|韩语|韩文|fr(?:[-_]fr)?|fra|french|de(?:[-_]de)?|deu|german|es(?:[-_]es)?|spa|spanish|ru(?:[-_]ru)?|rus|russian|pt[-_](?:br|pt))';
+  const suffix = new RegExp('(?:[._ -]' + locale + '|[._ -]?(?:\\[' + locale + '\\]|\\(' + locale + '\\)|【' + locale + '】|（' + locale + '）))$', 'iu');
+  const groups = new Map(), pairs = [], unpaired = [];
+  for (const [files,side] of [[sources,'src'],[targets,'tr']]) {
+    for (const file of files) {
+      const name = file && typeof file.name==='string' ? file.name.normalize('NFC') : '';
+      const raw = name.replace(/\.(?:srt|txt)$/i, '');
+      const stem = raw.replace(suffix, '');
+      if (raw===name || !stem.trim() || stem==='.' || stem==='..' || /[\\/\x00-\x1f]/.test(name)) {
+        unpaired.push({file,side,reason:'文件名或扩展名无效，请使用有名称的 .srt 或 .txt 文件。'});
+        continue;
+      }
+      const key = stem.toLowerCase();
+      if (!groups.has(key)) groups.set(key,{src:[],tr:[]});
+      groups.get(key)[side].push({file,stem});
+    }
+  }
+  for (const {src,tr} of groups.values()) {
+    if (src.length===1 && tr.length===1) {
+      pairs.push({src:src[0].file,tr:tr[0].file,stem:src[0].stem});
+    } else {
+      const reason = src.length>1 || tr.length>1
+        ? '同一名称下有多份文件，请保留一份原文和一份译文，或调整文件名。'
+        : src.length ? '找不到同名译文。' : '找不到同名原文。';
+      for(const [items,side] of [[src,'src'],[tr,'tr']]) {
+        for(const {file} of items) unpaired.push({file,side,reason});
+      }
+    }
+  }
+  return {pairs,unpaired};
+}
+
+// UTF-8 ZIP (STORE), flat entries. Fixed timestamp keeps exports reproducible.
+function makeZip(entries) {
+  if (!Array.isArray(entries) || entries.length===0) throw Error('请先选择要导出的文件。');
+  if (entries.length>=65535) throw Error('打包文件太多，请分批导出。');
+  const enc = new TextEncoder(), keys = new Set(), table = new Uint32Array(256);
+  for (let i=0;i<256;i++) {
+    let x=i;
+    for(let k=0;k<8;k++) x=(x>>>1)^((x&1)?0xedb88320:0);
+    table[i]=x;
+  }
+  let localSize=0, directorySize=0;
+  const items=entries.map(entry=>{
+    if (!entry || typeof entry.name!=='string' || typeof entry.text!=='string') throw Error('压缩包中的文件需要名称和文本内容。');
+    const name=entry.name.normalize('NFC'), safe=name.normalize('NFKC'), key=safe.toLowerCase();
+    if (!safe || safe!==safe.trim() || /[\\/:?*"<>|\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069\u2044\u2215\ud800-\udfff]/u.test(safe)
+       || /\.$/.test(safe) || /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$) *(?:\.|$)/i.test(safe)) {
+      throw Error('导出文件名中含有路径、保留名或不安全字符，请先重命名。');
+    }
+    if(keys.has(key)) throw Error('导出文件名重复，请修改名称后重试：'+name);
+    keys.add(key);
+    const label=enc.encode(name);
+    if(label.length>255) throw Error('导出文件名过长，请缩短后重试。');
+    const offset=localSize, bytes=enc.encode(entry.text);
+    localSize+=30+label.length+bytes.length;
+    directorySize+=46+label.length;
+    if(localSize+directorySize+22>268435456) throw Error('压缩包超过 256 MB，请分批导出。');
+    let crc=0xffffffff;
+    for(let i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&255]^(crc>>>8);
+    return {label,bytes,offset,crc:(crc^0xffffffff)>>>0};
+  });
+  const out=new Uint8Array(localSize+directorySize+22), view=new DataView(out.buffer);
+  let p=0;
+  function u16(v){view.setUint16(p,v,true);p+=2}
+  function u32(v){view.setUint32(p,v,true);p+=4}
+  function copy(bytes){out.set(bytes,p);p+=bytes.length}
+  for(const directory of [false,true]) {
+    for(const {label,bytes,offset,crc} of items) {
+      u32(directory?0x02014b50:0x04034b50);
+      if(directory)u16(20);
+      u16(20); u16(0x0800); u16(0); u16(0); u16(33);
+      u32(crc); u32(bytes.length); u32(bytes.length); u16(label.length); u16(0);
+      if(directory){u16(0);u16(0);u16(0);u32(0);u32(offset)}
+      copy(label);
+      if(!directory) copy(bytes);
+    }
+  }
+  u32(0x06054b50); u16(0); u16(0); u16(items.length); u16(items.length);
+  u32(directorySize); u32(localSize); u16(0);
+  return out;
+}
+
+const captions=['破晓之前','雨中的歌','冰下的敲门声'];
+function buildGroup(sources,targets,toleranceMs,force=false){
+ insist(sources.length&&targets.length,'请选择原文和译文。');
+ insist(sources.length<=50&&targets.length<=50,'每批最多 50 对，请分批处理。');
+ let {pairs,unpaired}=pairFiles(sources,targets);
+ if(unpaired.length&&sources.length===1&&targets.length===1&&force){
+   pairs=[{src:sources[0],tr:targets[0],stem:sources[0].name.replace(/\.[^.]+$/,'')}];unpaired=[];
+ }
+ insist(!unpaired.length,'以下文件未能唯一配对，本批尚未导入。请核对文件名。\n'+unpaired.map(u=>u.file.name+'　'+u.reason).join('\n'));
+ let ids=new Set(),count=0;
+ return pairs.map(({src,tr,stem},i)=>{
+   let d;
+   try{d=reconcile(src.text,tr.text,{toleranceMs,identity:stem})}catch(e){throw Error(stem+'　'+e.message)}
+   insist(!ids.has(d.token),'两份文件的识别码重复，请分批检查。');ids.add(d.token);
+   count+=d.lines.length;insist(count<=120000,'本批原文超过 12 万条，请分批处理。');
+   return {src,tr,stem,d,index:i,nearOk:false,extraOk:false}
+ })
+}
+function reviewCount(p){return (p.nearOk?0:p.d.near.length)+(p.extraOk?0:p.d.extra.length)}
+function countRows(p){
+ let kept=0,blank=0,filled=0;
+ for(const r of p.d.lines){if(r.locked)kept++;else if(hasCaption(r.val))filled++;else blank++}
+ return {kept,blank,filled,review:reviewCount(p)}
+}
+function isReady(p){const s=countRows(p);return !s.blank&&!s.review}
+function combinedList(ps){
+ let raw=ps.map(p=>makeList(p.d,true).split('\n'));
+ return [raw[0][0],'',...raw.flatMap(t=>t.slice(2))].join('\n')
+}
+function parsePatches(ps,text){
+ insist(text.length<=5000000,'内容过长，请分批补译。');
+ const groups=new Map(),byToken=new Map(ps.map(p=>[p.d.token,p]));
+ for(let line of text.split(/\r\n?|\n/)){
+   line=line.trim();if(!line||/^```(?:txt|text)?$/i.test(line))continue;
+   const m=line.match(/^[\[【]([0-9a-fA-F]{8}):\d+[\]】]/);
+   insist(m,'每行都要带清单中的完整编号。请检查「'+line.slice(0,35)+'」。');
+   let p=byToken.get(m[1].toUpperCase());insist(p,'编号不属于本批字幕，可能来自另一集或旧版稿件。本批未写入。');
+   if(!groups.has(p))groups.set(p,[]);groups.get(p).push(line)
+ }
+ insist(groups.size,'请粘贴带编号的译文。');
+ const changes=[];
+ for(const [p,lines] of groups){
+   const map=batch(p.d,lines.join('\n'),true);
+   for(const [id,val] of map)changes.push({p,r:p.d.lines[id-1],val})
+ }
+ return changes
+}
+function backupPlan(ps,backups){
+ const {pairs,unpaired}=pairFiles(ps.map(p=>p.src),backups);
+ const extras=unpaired.filter(k=>k.side==='tr');
+ insist(!extras.length,'备份未与原文唯一配对，请保留相同集名和集号。\n'+extras.map(k=>k.file.name).join('\n'));
+ const changes=[],summary=[];
+ for(const {src,tr} of pairs){
+   const p=ps.find(x=>x.src===src);
+   const index=new Map(parseSrt(tr.text,false).map(r=>[r.key,r.text]));
+   let match=0,kept=0,diff=0,add=0,held=0;
+   const conflicts=p.d.extra.length?cueNearby(p.d.lines,p.d.extra,250)[0]:null;
+   for(const r of p.d.lines){
+     if(!index.has(r.key))continue;
+     match++;const val=index.get(r.key);if(!hasCaption(val))continue;
+     if(hasCaption(r.val)){kept++;if(r.val!==val)diff++;continue}
+     if(r.kind==='需核对'||r.match==='near'||(conflicts&&conflicts[r.id-1]!==-1)){held++;continue}
+     changes.push({p,r,val});add++
+   }
+   insist(match,'备份「'+tr.name+'」和原文时间码完全不同，请重新选择。');
+   summary.push(p.stem+'　补回 '+add+' 条 · 保留 '+kept+' 条，其中 '+diff+' 条与备份不同'+(held?' · 时间相近，留待人工 '+held+' 条':''))
+ }
+ return {changes,summary}
+}
+function setPatches(changes){
+ const seen=new Set();
+ for(const {p,r,val} of changes){
+   insist(p.d.lines[r.id-1]===r&&!r.locked&&!hasCaption(r.val)&&!seen.has(r),'补译条目重复或已有内容，请重新检查。');
+   insist(hasCaption(val),'补译不能为空。');testsafe(val);seen.add(r)
+ }
+ return changes.map(({r,val})=>{let old=r.val;r.val=val;return {r,old}})
+}
+function saveDraft(ps){
+ return JSON.stringify({format:'cuepatch-02',files:ps.map(p=>({src:p.src,tr:p.tr,tol:p.d.toleranceMs,token:p.d.token,added:p.d.lines.filter(r=>!r.locked&&r.val).map(r=>[r.id,r.val])}))})
+}
+function loadDraft(raw){
+ const obj=JSON.parse(raw),files=obj?.files;
+ insist(obj?.format==='cuepatch-02'&&Array.isArray(files)&&files.length>0&&files.length<=50,'请选择拾行 0.2 保存的草稿。');
+ insist(files.every(f=>[f.src,f.tr].every(o=>typeof o?.name==='string'&&typeof o.text==='string')&&f.tol===files[0].tol),'草稿格式异常。');
+ const ps=buildGroup(files.map(f=>f.src),files.map(f=>f.tr),files[0].tol,true);
+ for(const p of ps){
+   const f=files[p.index],seen=new Set();
+   insist(p.d.token===f.token&&Array.isArray(f.added),'草稿与原文件不匹配。');
+   for(const [id,val] of f.added){
+     const r=p.d.lines[id-1];insist(r&&r.id===id&&!r.locked&&typeof val==='string'&&!seen.has(r),'草稿内有无法还原的条目。');
+     seen.add(r);r.val=val
+   }
+ }
+ return ps
+}
+function outputFile(p,both){
+ insist(isReady(p),'请先完成所有补译和复核。');
+ const clean=Array.from(p.stem.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_')).slice(0,48).join('');
+ const text='\ufeff'+encodeSrt(p.d,both,p.extraOk);
+ return {name:String(p.index+1).padStart(2,'0')+'_'+clean+(both?'.双语.srt':'.补齐.srt'),text}
+}
+function reportText(ps){
+ let out=['文件序号,原文序号,原时间码,译文时间码,检查项,处理状态'];
+ for(const p of ps){
+   let s=countRows(p);
+   out.push([p.index+1,'','','','全片 '+p.d.lines.length+' 条','保留 '+s.kept+' 条 / 已补 '+s.filled+' 条 / 待补 '+s.blank+' 条 / 待核 '+s.review+' 处'].join(','));
+   const stamp=t=>(t||'').replaceAll(',','.');
+   for(const r of p.d.lines){
+     const base=[p.index+1,r.id,stamp(r.key),stamp(r.targetKey)];
+     if(!r.locked)out.push([...base,r.kind,hasCaption(r.val)?'已补':'待补'].join(','));
+     if(r.match==='near')out.push([...base,'时间微偏',p.nearOk?'已确认':'待核对'].join(','))
+   }
+   for(const r of p.d.extra)out.push([p.index+1,'','',stamp(r.key),'多余译文',p.extraOk?'允许排除':'待核对'].join(','))
+ }
+ return '\ufeff'+out.join('\r\n')
+}
+
+const $=id=>document.getElementById(id);
+const el=(kind,cls,txt)=>{let n=document.createElement(kind);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+let ps=[],at=0,only=true,demo=false,dirty=false,undo=[],page=0,timer,session=0;
+const pageSize=30;
+function toast(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,4300)}
+function fail(e){let t=e.message||String(e);if($('modal').open)$('error').textContent=t;else toast(t)}
+function action(caption,f,cls=''){const b=el('button',cls,caption);b.onclick=async()=>{b.disabled=true;let s=session;try{await f()}catch(e){if(s===session)fail(e)}finally{b.disabled=false}};return b}
+function show(title){
+ session++;$('body').replaceChildren();$('buttons').replaceChildren();$('error').textContent='';
+ $('modalTitle').textContent=title;if(!$('modal').open)$('modal').showModal()
+}
+function closeModal(){$('modal').close();session++}
+$('close').onclick=closeModal;
+$('modal').addEventListener('cancel',()=>{session++});
+function add(...nodes){$('body').append(...nodes)}
+function para(text){add(el('p','',text))}
+function controls(...list){$('buttons').replaceChildren(...list)}
+function caution(){return !dirty||confirm('本次编辑将被替换。如果需要保留进度，请先取消并保存草稿。继续吗？')}
+function download(name,content,type='text/plain;charset=utf-8'){
+ const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),45000);
+ toast('已生成 '+name+'，请检查浏览器下载。')
+}
+function filePicker(text){
+ let label=el('label','drop',text),input=el('input'),summary=el('div','hint');input.type='file';input.multiple=false;input.accept='.srt,.txt';
+ label.append(input,summary);add(label);
+ let items=[];
+ function set(files){items=Array.from(files);summary.textContent=items.length?'已选 '+items.length+' 份 · '+items.slice(0,3).map(f=>f.name).join('、')+(items.length>3?' 等':''):''}
+ input.onchange=()=>set(input.files);
+ label.ondragover=e=>{e.preventDefault();label.classList.add('over')};label.ondragleave=()=>label.classList.remove('over');
+ label.ondrop=e=>{e.preventDefault();label.classList.remove('over');input.value='';set(e.dataTransfer.files)};
+ return ()=>items
+}
+async function readFiles(files){
+ insist(files.length>0&&files.length<=50,'请一次选择 1 至 50 个文件。');
+ insist(files.reduce((t,f)=>t+f.size,0)<=20000000,'单组文件总计不得超过 20 MB。');
+ return Promise.all(files.map(async file=>{
+   insist(file.size<=5000000,'单份文件不能超过 5 MB。');
+   let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())}catch{throw Error('无法读取 '+file.name+'，请转成 UTF-8。')}
+   return {name:file.name,text}
+ }))
+}
+function checkBox(text){let box=el('input'),label=el('label','check');box.type='checkbox';label.append(box,document.createTextNode(' '+text));add(label);return box}
+function inputBox(desc,hint){let field=el('div','formField'),title=el('label','',desc),a=el('textarea');a.rows=4;a.placeholder=hint;a.setAttribute('aria-label',desc);a.spellcheck=false;field.append(title,a);return {field,a}}
+function importing(rechoose=false){
+ if(rechoose!==true&&!caution())return;
+ show('导入字幕');
+ para(true?'试用版可处理一对自己的字幕。内置示例可体验三集批处理。':'按文件名匹配。Ocean.E01.en.srt 会与 Ocean.E01.zh.srt 配对，文件顺序无关。重复或缺少配对会提示。');
+ const src=filePicker('01　原文 SRT · 选择或拖入'),tr=filePicker('02　已校译文 SRT · 选择或拖入');
+ const fold=el('details','minor'),a=inputBox('粘贴原文','含时间码的原文 SRT'),b=inputBox('粘贴译文','含时间码的译文 SRT');
+ fold.append(el('summary','','也可粘贴一对 SRT 文本'),a.field,b.field);add(fold);
+ add(el('p','hint','支持标准 UTF-8 SRT。仅导入一对时可在预览中确认不同文件名。'));
+ const tol=checkBox('允许起止各相差 80 毫秒以内的唯一匹配，导出前逐集确认。');
+ controls(action('取消',closeModal),action('预览配对',async()=>{
+   let s=session,ss,tt;const t=tol.checked?80:0;
+   if(a.a.value.trim()||b.a.value.trim()){
+     insist(!src().length&&!tr().length,'请只用一种输入方式，清空已选文件或粘贴内容。');
+     insist(a.a.value.trim()&&b.a.value.trim(),'两份文本都需要填写。');
+     ss=[{name:'单集.en.srt',text:a.a.value}];tt=[{name:'单集.zh.srt',text:b.a.value}]
+   }else{
+     insist(!true||(src().length===1&&tr().length===1),'试用版每次可导入一对自己的字幕。');
+     [ss,tt]=await Promise.all([readFiles(src().slice(0,1)),readFiles(tr().slice(0,1))])
+   }
+   if(session!==s)return;
+   const projects=buildGroup(ss,tt,t,true);
+   show('核对 '+projects.length+' 对字幕');
+   para('请核对文件是否属于同一集、同一剪辑版本。导入将替换当前工作区。');
+   add(el('div','preview',projects.map(p=>p.src.name+'  ↔  '+p.tr.name+'\n'+p.d.lines.length+' 条原文 · 待补 '+gaps(p.d).length+' · 需复核 '+reviewCount(p)+' 处').join('\n\n')));
+   controls(action('重新选择',()=>importing(true)),action('确认导入',()=>{closeModal();load(projects,false)},'fill'))
+ },'fill'))
+}
+function demoSet(){const f=demoFiles();load(buildGroup(f.sources,f.targets,80),true)}
+function load(projects,isDemo){
+ ps=projects;demo=isDemo;dirty=false;undo=[];let i=ps.findIndex(p=>!isReady(p));
+ $('demo').textContent=demo?'重置示例':'打开示例';
+ $('kicker').textContent=(demo?'内置示例　 /　 FIELD NOTES':'本地项目　 /　 SRT')+(true?'　·　单集试用版':'　·　批量版');
+ $('headline').textContent=demo?'来自深海的声音':'单集字幕补漏';
+ $('save').disabled=demo;$('restore').disabled=false;
+ $('backup').textContent=demo?'试用备份补回':'从备份补回';
+ select(i<0?0:i);window.scrollTo(0,0)
+}
+function select(i){at=i;page=0;only=ps[i].d.lines.some(r=>!r.locked);draw();refresh()}
+function label(p){return demo?captions[p.index]:p.stem}
+function segs(p){
+ const list=p.d.lines,span=Math.ceil(list.length/49),left=document.createDocumentFragment(),right=document.createDocumentFragment();
+ for(let i=0;i<list.length;i+=span){
+   const a=list.slice(i,i+span),state=a.some(r=>!hasCaption(r.val))?'gap':a.some(r=>!p.nearOk&&r.match==='near')?'check':a.some(r=>!r.locked)?'new':'';
+   const n=el('i',state);n.title='第 '+(i+1)+(a.length>1?' 至 '+(i+a.length):'')+' 条';left.append(el('i','axis'));right.append(n)
+ }
+ $('line1').replaceChildren(left);$('line2').replaceChildren(right)
+}
+function refresh(){
+ let count=0,blank=0,filled=0,review=0,ready=0;
+ const nav=document.createDocumentFragment();
+ ps.forEach((p,i)=>{
+   const s=countRows(p),ok=!s.blank&&!s.review;
+   count+=p.d.lines.length;blank+=s.blank;filled+=s.filled;review+=s.review;if(ok)ready++;
+   const b=el('button','ep'+(i===at?' active':'')),top=el('div','spread');
+   b.setAttribute('aria-pressed',String(i===at));
+   top.append(el('span','mono','FILE '+String(i+1).padStart(2,'0')),el('span','badge '+(s.review?'rose':s.blank?'amber':''),s.review?'待核 '+s.review:s.blank?'待补 '+s.blank:'可导出'));
+   b.append(top,el('b','',label(p)),el('small','',p.d.lines.length+' 条  ·  '+(s.blank?s.blank+' 条待补':s.filled?'已补 '+s.filled+' 条':'无空缺')));
+   b.onclick=()=>select(i);nav.append(b)
+ });
+ const left=$('episodes').scrollLeft;$('episodes').replaceChildren(nav);$('episodes').scrollLeft=left;
+ const p=ps[at],s=countRows(p);segs(p);
+ $('metrics').replaceChildren();
+ for(const [n,t] of [[ps.length,'对字幕'],[count,'条原文'],[blank,'条待补'],[review,'处待核'],[filled,'条已补']]){let span=el('span');span.append(el('b','',n),document.createTextNode(' '+t));$('metrics').append(span)}
+ $('lead').textContent=demo?(blank?'点「试用备份补回」找回漏句，保留已经校过的译文。':review?'还差一步。打开第三集，核对偏移 50 毫秒的译文。':'三集已就绪。可切换双语导出，或导入自己的字幕。'):(ps.length===1?'按时间码检查空缺。可从旧稿补回，或生成补译清单。':'按时间码检查空缺。可从旧稿补回，或生成跨集补译清单。');
+ $('legend').replaceChildren(...[s.kept+' 条保留',s.blank+' 条待补',s.filled+' 条已补',s.review+' 处待核'].map(t=>el('span','',t)));
+ $('undo').hidden=!undo.length;
+ $('zip').disabled=ready!==ps.length;
+ $('zip').textContent='打包全部 '+ready+'/'+ps.length+' ↓';
+ $('single').disabled=!!(s.blank||s.review);
+ $('copy').disabled=$('paste').disabled=$('backup').disabled=!blank;
+ $('gaps').disabled=!(s.blank+s.filled);
+ $('status').textContent=s.blank?'本集还差 '+s.blank+' 条。可手填或使用备份。':s.review?'请核对本集的时间码。':ready<ps.length?'本集可导出，还有 '+(ps.length-ready)+' 集需处理。':'所有文件已就绪，请复查后导出。'
+}
+function draw(){
+ let p=ps[at],d=p.d;
+ $('episode').textContent=String(at+1).padStart(2,'0')+'　'+label(p);
+ $('names').textContent=p.src.name+'  ↔  '+p.tr.name;
+ $('near').hidden=!d.near.length;$('nearOk').checked=p.nearOk;
+ $('nearLabel').textContent=d.near.length+' 处微小时间偏移，展开核对原文和译文';
+ $('nearRaw').textContent=d.near.map(r=>'#'+r.id+'　起止偏移 '+r.deltaStart+' / '+r.deltaEnd+' ms\n原 '+r.key+'　'+r.text+'\n译 '+r.targetKey+'　'+r.val).join('\n\n');
+ $('near').querySelector('details').open=d.near.length<=3;
+ $('extras').hidden=!d.extra.length;$('extraOk').checked=p.extraOk;
+ $('extraLabel').textContent=d.extra.length+' 条译文未与原文对齐，展开查看。导出将排除这些条目。';
+ $('extraRaw').textContent=d.extra.map(r=>r.key+'\n'+(r.text||'（空白）')).join('\n\n');
+ $('extras').querySelector('details').open=d.extra.length<=3;
+ $('gaps').setAttribute('aria-pressed',String(only));$('all').setAttribute('aria-pressed',String(!only));
+ const list=only?d.lines.filter(r=>!r.locked):d.lines,pages=Math.ceil(list.length/pageSize);
+ const out=document.createDocumentFragment();
+ for(const r of list.slice(page*pageSize,(page+1)*pageSize)){
+   const row=el('div','row'),stamp=el('div','stamp'),meta=el('span'),badge=el('span','badge');
+   meta.append(el('b','', '#'+r.id),badge);stamp.append(meta,el('br'),el('span','',r.start),el('br'),el('span','',r.end));
+   row.append(stamp,el('div','cell',r.text));
+   if(r.locked){
+     badge.textContent=r.match==='near'?'微偏':'保留';if(r.match==='near')badge.className='badge rose';
+     row.append(el('div','cell',r.val))
+   }else{
+     let box=el('textarea');box.spellcheck=false;box.value=r.val;box.placeholder='输入译文…';box.setAttribute('aria-label','第 '+r.id+' 条译文');
+     box.rows=Math.max(2,Math.min(5,r.val.split('\n').length));
+     function reflect(){let ok=hasCaption(r.val);box.className=ok?'done':'';badge.className=ok?'badge':'badge amber';badge.textContent=ok?'已补':r.kind}
+     reflect();box.oninput=()=>{r.val=box.value;dirty=!demo;undo=[];reflect();refresh()};row.append(box)
+   }
+   out.append(row)
+ }
+ $('rows').replaceChildren(out);
+ $('pager').hidden=pages<=1;$('prev').disabled=page<=0;$('next').disabled=page>=pages-1;$('page').textContent=(page+1)+' / '+pages
+}
+function go(step){page+=step;draw();document.querySelector('.toolbar').scrollIntoView({block:'start'})}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('all').onclick=()=>{only=false;page=0;draw()};
+$('gaps').onclick=()=>{only=true;page=0;draw()};
+$('nearOk').onchange=()=>{ps[at].nearOk=$('nearOk').checked;refresh()};
+$('extraOk').onchange=()=>{ps[at].extraOk=$('extraOk').checked;refresh()};
+$('open').onclick=importing;$('demo').onclick=()=>{if(caution())demoSet()};
+
+function plan(changes,summary){
+ show('确认补回 '+changes.length+' 条译文');
+ para('只写入仍为空的条目。以下是将要填入的台词，确认前请核对版本及语言。');
+ if(summary)add(el('div','preview',summary.join('\n')));
+ if(!changes.length){para('没有可以直接补回的内容。请检查备份、时间偏移及手动核对项。');controls(action('返回',closeModal));return}
+ add(el('div','preview',changes.map(({p,r,val})=>p.stem+'  #'+r.id+'　'+r.start+'\n'+r.text+'\n→ '+val).join('\n\n')));
+ para('可以撤销整批填入。手动编辑或下一次批量操作会清除本次撤销记录。');
+ controls(action('取消',closeModal),action('确认补回 '+changes.length+' 条',()=>{
+   undo=setPatches(changes);dirty=!demo;closeModal();
+   if(!changes.some(c=>c.p===ps[at]))select(changes[0].p.index);else{draw();refresh()}
+   toast('已补 '+changes.length+' 条，已有译文未覆盖。')
+ },'fill'))
+}
+$('undo').onclick=()=>{for(const {r,old} of undo)r.val=old;undo=[];dirty=!demo;draw();refresh();toast('已撤销本批补译。')};
+$('backup').onclick=()=>{
+ try{
+   if(demo){const p=backupPlan(ps,demoFiles().backups);plan(p.changes,p.summary);return}
+   show('用另一版译稿补漏');
+   para('选择同一集、同一种语言的旧译稿。按文件名和原文时间码精确查找，只填空位。已校台词保留，时间接近但有疑问的条目留给你。');
+   const files=filePicker('选择或拖入本集的备份 SRT');
+   let allow;if(ps.length===1)allow=checkBox('备份文件名不同，我已确认是同一集。');
+   controls(action('取消',closeModal),action('预览补回',async()=>{
+     insist(files().length===1,'请选择一份本集的备份 SRT。');const s=session,items=await readFiles(files());if(session!==s)return;
+     if(allow?.checked&&items.length===1)items[0].name=ps[0].src.name;
+     const p=backupPlan(ps,items);plan(p.changes,p.summary)
+   },'fill'))
+ }catch(e){fail(e)}
+};
+$('copy').onclick=()=>{
+ show('跨集补译清单');
+ para('清单只包含缺失的原文和文件识别码。默认译成简体中文，可修改第一行。程序不发送数据，复制到外部工具前请先确认你有权分享这些台词。');
+ const {field,a}=inputBox('可复制文本','');a.rows=8;a.value=combinedList(ps);add(field);
+ controls(action('关闭',closeModal),action('复制清单',async()=>{
+   try{await navigator.clipboard.writeText(a.value);closeModal();toast('清单已复制。收到译文后点「粘贴补译」。')}
+   catch{a.focus();a.select();$('error').textContent='内容已选中，请使用系统复制快捷键。'}
+ },'fill'))
+};
+$('paste').onclick=()=>{
+ show('粘贴补译');
+ para('每行保留原清单的完整编号，顺序不限，可分批填入。重复编号、已填条目和其他项目的编号会拦下整批。');
+ const first=ps.find(p=>gaps(p.d).length),ex=gaps(first.d)[0];
+ const {field,a}=inputBox('带编号的译文','['+first.d.token+':'+ex.id+'] 译文');a.rows=8;add(field);
+ controls(action('取消',closeModal),action('预览补回',()=>plan(parsePatches(ps,a.value)),'fill'));a.focus()
+};
+$('report').onclick=()=>download('拾行-检查报告.csv',reportText(ps),'text/csv;charset=utf-8');
+$('single').onclick=()=>{try{const f=outputFile(ps[at],$('mode').value==='both');download(f.name,f.text,'application/x-subrip;charset=utf-8')}catch(e){fail(e)}};
+$('zip').onclick=()=>{
+ try{
+   const files=ps.map(p=>outputFile(p,$('mode').value==='both'));
+   files.push({name:'检查报告.csv',text:reportText(ps)});
+   download('拾行-'+ps.length+'集字幕.zip',makeZip(files),'application/zip')
+ }catch(e){fail(e)}
+};
+$('save').onclick=()=>{
+ try{
+   const raw=saveDraft(ps);
+   insist(new Blob([raw]).size<=100000000,'草稿超过 100 MB，请分批导出。');
+   download('拾行-工作草稿.json',raw,'application/json')
+ }catch(e){fail(e)}
+};
+$('restore').onclick=()=>{if(caution())$('draft').click()};
+$('draft').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+   insist(file.size<=100000000,'草稿过大，请使用拾行保存的草稿。');
+   const pp=loadDraft(await file.text());insist(!true||pp.length===1,'试用版可恢复一对字幕的草稿。');
+   load(pp,false);toast('已恢复填写内容。时间偏移和排除项需重新核对。')
+ }catch(e){fail(e)}
+};
+$('guide').onclick=()=>{
+ show('如何补回字幕里的漏句');
+ para('拾行 0.2　·　'+(true?'单集试用。可处理一对自己的文件，多集使用内置示例。批量版拟定价 19.90 元，当前试用不收款。':'批量版。每批最多 50 对，共 12 万条原文。'));
+ const ol=el('ol');
+ for(const t of [
+   '先点「试用备份补回」，核对并补回 4 条。切换到第三集，核对偏移 50 毫秒的那句。勾选确认后即可打包。示例用的是预置译文。',
+   '依次选择原文和已校译文，每次各一份。两份文件要来自同一集、同一剪辑版本。推荐用 .en.srt 和 .zh.srt 区分。支持标准 UTF-8 SRT，每份最多 5 MB、2 万条。',
+   '有中间稿时，点「从备份补回」，选择与原文同名的旧译稿。核对预览中的语言与内容后再确认。没有备份，可手填或生成清单交给译者，再粘贴带编号的结果。清单标签用于防误贴，不能判断语义。',
+   '默认按起止时间精确配对。若有轻微时差，导入时可开启 80 毫秒容差。唯一起止匹配仍需人工核对，时间码异常可重新导入。未匹配的译文须确认排除，原文件不变。',
+   '检查报告只含文件序号、时间码与状态，不含文件名和台词。所有空缺与待核项解决后，按原文顺序重新编号，导出单集或打包字幕和报告。请在播放器里完成最后复核。',
+   '不联网，不自动保存。尚未完成时可下载含全部原文和译文的本地草稿，恢复后须重审时间偏移与排除项。示例不保存草稿。下载后请检查文件再关闭。'
+ ])ol.append(el('li','',t));add(ol);
+ controls(action('打开示例',()=>{if(caution()){closeModal();demoSet()}}),action('知道了',closeModal,'fill'))
+};
+window.addEventListener('beforeunload',e=>{if(!demo&&dirty){e.preventDefault();e.returnValue=true}});
+function feedback(){
+ show('反馈这次试用');
+ para('单集功能免费。批量版拟售 19.90 元，一次购买，可同时处理最多 50 对字幕。这里不下单，也不收集字幕。');
+ const answers=[];
+ for(const [q,options] of [
+   ['这次用自己的字幕完成导出了吗？',['还没有用自己的文件','已下载并打开确认','正在处理','导入或配对失败','补回遇到问题','未能导出']],
+   ['平时一次交付几集？',['暂不回答','1 集','2 至 5 集','6 至 20 集','20 集以上']],
+   ['如果现在需要处理多集，会购买批量版吗？',['暂不确定','愿按 19.90 元买断','单集免费版够用','只在价格更低时考虑','缺少需要的功能','已有替代方案']]
+ ]){
+   const box=el('div','formField'),lab=el('label','',q),sel=el('select');sel.style.width='100%';sel.setAttribute('aria-label',q);
+   for(const t of options)sel.append(el('option','',t));
+   box.append(lab,sel);add(box);answers.push(sel)
+ }
+ const result=el('textarea');result.spellcheck=false;result.readOnly=true;result.style.marginTop='15px';result.rows=4;result.setAttribute('aria-label','反馈摘要');
+ const update=()=>{result.value='拾行 0.2 试用反馈\n'+['导出情况','每批数量','购买意愿'].map((t,i)=>t+'　'+answers[i].value).join('\n')};
+ for(const s of answers)s.onchange=update;
+ update();add(result);para('复制后可粘贴到 GitHub 的 hdiiwnwbh-lang/cuepatch 仓库 Issues，公开提交前请去掉片名、字幕和个人信息。这里不会自动发送。');
+ controls(action('关闭',closeModal),action('复制反馈',async()=>{try{await navigator.clipboard.writeText(result.value);closeModal();toast('已复制反馈，未发送。')}catch{result.focus();result.select();$('error').textContent='已选中反馈，请手动复制。'}},'fill'))
+}
+$('feedback').onclick=feedback;
+if(true){document.title='拾行 · 单集字幕补漏';$('open').textContent='＋ 试用自己的字幕'}
+demoSet();
+</script></body></html>
