@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="416" viewBox="0 0 1140 416">
+<title>拾行的三集示例中，36 条原文对应 32 条已有译文和 4 条漏句，另有 1 处时间偏移待复核。</title>
+<defs><clipPath id="edge"><rect width="1140" height="416" rx="22"/></clipPath><linearGradient id="back"><stop stop-color="#103438"/><stop offset="1" stop-color="#215555"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#1b494a"/><stop offset="1" stop-color="#1b494a" stop-opacity="0"/></linearGradient></defs>
+<g clip-path="url(#edge)" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="1140" height="416" fill="#f1f6f3"/>
+<path fill="url(#back)" d="M0 0H1140V210H0Z"/>
+<g transform="translate(660 0)">
+<defs><linearGradient id="ocean" x1="0" x2="1"><stop stop-color="#113539"/><stop offset="1" stop-color="#215555"/></linearGradient><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdd87"/><stop offset="1" stop-color="#ffa45d"/></linearGradient></defs>
+<path fill="url(#ocean)" d="M0 0H480V210H0Z"/><circle cx="332" cy="106" r="76" fill="url(#sun)"/>
+<g fill="none" stroke-linecap="round"><path d="M114 90h81m-30-11h102m133 7h55m-63 9h48M309 52h38m-43 7h16" stroke="#ffedbb" opacity=".6" stroke-width="2"/><path d="M185 51q9-4 16 2 4-8 13-9m-79 22q5-2 11 2 3-5 9-6m241-33q9-3 15 3 6-9 14-9" stroke="#f0f5e1" stroke-width="2"/>
+<path d="M50 151 Q140 122 220 145T374 141T520 148V220H40Z" fill="#4b9990"/>
+<path d="M261 166C282 146 276 133 248 123C212 110 213 83 189 75C223 74 267 75 292 108C314 85 363 81 386 91C367 91 365 122 334 130C312 136 303 145 314 171Z" fill="#0c3039"/>
+<path d="M210 83Q273 107 289 147M226 92Q246 108 269 115M303 129Q320 97 368 92M311 128Q331 113 359 106" stroke="#377375" stroke-width="2"/>
+<path d="M48 167Q110 137 206 161T333 161T505 156V212H48Z" fill="#246263"/><path d="M177 154Q206 146 250 160T335 158Q392 145 441 157" stroke="#a2d7bf" stroke-width="2.5"/>
+<path d="M0 178C98 157 130 193 224 178S356 186 391 176S447 162 490 174V220H0Z" fill="#113539"/><path d="M77 175q35-6 81 1m25 10 38-5m51 11h60m13-19q32 4 81-7m-21 23 30-3" stroke="#5f9e94" stroke-width="2"/></g>
+</g><rect x="659" width="180" height="210" fill="url(#fade)"/>
+<g transform="translate(48 37)">
+<path d="M1 3H26M1 12H9M1 21H26" stroke="#b9f5df" stroke-width="4" stroke-linecap="round"/>
+<path d="M17 12H26" stroke="#ffd370" stroke-width="4" stroke-linecap="round"/>
+<text x="47" y="21" fill="#f6fffc" font-size="25" font-weight="bold">拾行</text>
+<text x="116" y="19" fill="#bde1d6" font-family="Consolas, monospace" letter-spacing="2" font-size="18">CUEPATCH  /  SRT</text>
+<text y="86" fill="white" font-size="45" font-weight="bold">补回漏句，留住你的校稿</text>
+<text y="135" fill="#cce6de" font-size="22">三集示例共 36 句，补回 4 句，保留 32 句。</text></g>
+<g transform="translate(48 210)" font-size="21" fill="#133c3d">
+<g fill="#50716c" font-size="17"><text y="39">第二集</text><text x="134" y="39">已校译文</text><text x="463" y="39">旧稿</text><text x="762" y="39">补回后的译文</text></g>
+<path d="M0 58H1040M0 121H1040" stroke="#cfdfd9"/>
+<g font-family="Consolas, monospace" font-size="20" fill="#467066"><text y="99">#01</text><text y="165">#03</text></g>
+<text x="134" y="99">第二夜，雨落了下来。</text><text x="463" y="99" fill="#728684">第二天晚上开始下雨。</text>
+<text x="762" y="99" fill="#006c60" font-weight="bold">第二夜，雨落了下来。</text>
+<rect x="134" y="139" width="92" height="35" rx="7" fill="#ffe4b2"/><text x="149" y="164" fill="#834800" font-size="20">缺一条</text>
+<text x="463" y="165">水下听来，倒像一片掌声。</text>
+<text x="762" y="165" fill="#006c60" font-weight="bold">水下听来，倒像一片掌声。</text>
+</g></g></svg>
